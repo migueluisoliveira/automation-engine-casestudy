@@ -2,7 +2,7 @@
 
 I run a personal content pipeline and a small studio's back office on one n8n system: more than 65 active workflows, operated from Telegram, where posts, emails and designs wait for my approval. This is how it's put together, what the language models are allowed to decide, and what broke.
 
-The system itself is private. The parts worth reusing are rebuilt as eight standalone tools, each with its own tests and design records:
+The system itself is private. The parts worth reusing are rebuilt as nine standalone tools, each with its own tests and design records:
 
 | Repo | The problem it solves | Tests |
 |---|---|---|
@@ -14,6 +14,7 @@ The system itself is private. The parts worth reusing are rebuilt as eight stand
 | [notion-twenty-sync](https://github.com/migueluisoliveira/notion-twenty-sync) | Two systems edit the same record and one edit disappears | 39 |
 | [n8n-qa-monitor](https://github.com/migueluisoliveira/n8n-qa-monitor) | A job that never started raises no error | 48 |
 | [lead-scout-pipeline](https://github.com/migueluisoliveira/lead-scout-pipeline) | A lead search brings back someone who asked not to be called | 70 |
+| [edit-learner](https://github.com/migueluisoliveira/edit-learner) | One odd edit becomes a permanent style rule | 53 |
 
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
@@ -110,12 +111,12 @@ I haven't measured time saved or business results, so there are no claims about 
 - **The same code lives in many places.** n8n gives me no shared library here, so small helpers were pasted into each workflow, and one ended up in six versions. A bug fixed in one copy can survive in the others. In December 2026 I audited every workflow for this and fixed the most serious differences. Some smaller ones are still open, and so is the cause: the code that reads a model's reply exists 316 times. Only the design workflow updates its copies from one master file.
 - **Notion is a poor state store.** Two writes at once can lose one of them, and a setting that ends up with two rows has no defined winner. It's still there because fixing a row by hand is so easy.
 - **The version check isn't a lock.** n8n's API can't refuse a stale write, so there's a gap of milliseconds between checking and saving.
-- **Some fixes exist only in the rebuilt tools.** Rebuilding them turned up bugs in the originals. Four are fixed in production: a [prompt fence](https://github.com/migueluisoliveira/llm-output-guardrails/blob/main/docs/adr/005-defuse-fence-tags-dont-delete-them.md) that outside text could break out of, an alert that was [marked as sent before it was delivered](https://github.com/migueluisoliveira/alert-coalescer/blob/main/docs/adr/001-state-is-saved-only-after-delivery.md), a CRM sync that sent whole rows and could wipe an edit made on the other side, and a reliability check with [gaps](https://github.com/migueluisoliveira/n8n-qa-monitor#changes-from-the-production-version), such as never checking the timers that run most often. One isn't: most workflows refuse a reply that was cut off, but still accept one that ended for a reason they don't know.
+- **Some fixes exist only in the rebuilt tools.** Rebuilding them turned up bugs in the originals. Four are fixed in production: a [prompt fence](https://github.com/migueluisoliveira/llm-output-guardrails/blob/main/docs/adr/005-defuse-fence-tags-dont-delete-them.md) that outside text could break out of, an alert that was [marked as sent before it was delivered](https://github.com/migueluisoliveira/alert-coalescer/blob/main/docs/adr/001-state-is-saved-only-after-delivery.md), a CRM sync that sent whole rows and could wipe an edit made on the other side, and a reliability check with [gaps](https://github.com/migueluisoliveira/n8n-qa-monitor#changes-from-the-production-version), such as never checking the timers that run most often. Two aren't. Most workflows refuse a reply that was cut off, but still accept one that ended for a reason they don't know. And the style lessons can count [one edit as two sightings](https://github.com/migueluisoliveira/edit-learner/blob/main/docs/adr/001-one-edit-one-vote.md).
 - **The newest fixes have little real use behind them.** Most of the audit's changes and the reliability check fix went live on 22 December 2026. They passed offline tests that compare old and new code, but most haven't handled a real run yet. The reliability check has had one.
 
 ## How this was built
 
-I designed the system and I run it every day. Claude Code was my pair programmer, for the workflows, the eight tools and this write-up. The tools are clean-room rewrites with invented data. The rules and failure cases in them come from production.
+I designed the system and I run it every day. Claude Code was my pair programmer, for the workflows, the nine tools and this write-up. The tools are clean-room rewrites with invented data. The rules and failure cases in them come from production.
 
 ## License
 
