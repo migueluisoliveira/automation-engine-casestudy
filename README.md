@@ -17,6 +17,8 @@ The system itself is private. The parts worth reusing are rebuilt as ten standal
 | [edit-learner](https://github.com/migueluisoliveira/edit-learner) | One odd edit becomes a permanent style rule | 53 |
 | [html-design-render](https://github.com/migueluisoliveira/html-design-render) | A model designs a page it can't see, and a text is cut off | 92 |
 
+An eleventh comes from another project, a legal research app I built to learn: [citation-checker](https://github.com/migueluisoliveira/citation-checker) (95 tests) checks every law and ruling an AI answer cites against the sources it was given.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
