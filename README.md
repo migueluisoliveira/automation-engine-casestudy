@@ -1,0 +1,119 @@
+# Case study: an automation engine one person can run
+
+I run a personal content pipeline and a small studio's back office on one n8n system: more than 65 active workflows, operated from Telegram, where posts, emails and designs wait for my approval. This is how it's put together, what the language models are allowed to decide, and what broke.
+
+The system itself is private. The parts worth reusing are rebuilt as six standalone tools, each with its own tests and design records:
+
+| Repo | The problem it solves | Tests |
+|---|---|---|
+| [llm-spend-guard](https://github.com/migueluisoliveira/llm-spend-guard) | A runaway loop can spend a week's AI budget overnight | 31 |
+| [n8n-safe-patch](https://github.com/migueluisoliveira/n8n-safe-patch) | Changing a live workflow can overwrite someone's edit, or quietly not apply | 28 |
+| [writer-evals](https://github.com/migueluisoliveira/writer-evals) | "The new prompt feels better" isn't a measurement | 57 |
+| [alert-coalescer](https://github.com/migueluisoliveira/alert-coalescer) | One provider outage sends a dozen identical alerts | 34 |
+| [llm-output-guardrails](https://github.com/migueluisoliveira/llm-output-guardrails) | A model invents a number and another model approves it | 53 |
+| [notion-twenty-sync](https://github.com/migueluisoliveira/notion-twenty-sync) | Two systems edit the same record and one edit disappears | 39 |
+
+If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
+
+## The system
+
+```mermaid
+flowchart TB
+    P([Me, in Telegram]) <-->|commands, buttons,<br/>approval cards| R[Router]
+    T[Timers and webhooks] --> F
+    R --> F[Workflows<br/>content, inbox, leads,<br/>CRM, site, design]
+    N[(Notion<br/>settings and records)] <--> F
+    F --> W[LLM drafts]
+    W --> G[Checks in code]
+    W --> J[LLM judges]
+    G --> A{Approval}
+    J --> A
+    A -->|yes| O[Publish or send]
+    A -->|edited or refused| L[Lessons and golden set]
+    L --> W
+    F -.->|failures| E[Grouped alerts]
+    S[Spend guard] -.->|switches the key off| W
+    H[Off-server heartbeat] -.->|checks it's alive| F
+```
+
+- **Telegram is the only interface.** Results arrive as cards with buttons, so running the system never means opening n8n.
+- **Notion holds settings and records.** It's slow and has no transactions, but I can read and fix any row by hand from a phone.
+- **Posts, emails and designs wait for a tap.** There's an opt-in mode that lets my own short posts skip it when every check passes. It's off right now.
+
+## What the model decides, and what code decides
+
+Counted from a full export on 28 November 2026: 80 workflows, 65 of them active, 2,858 nodes. The unused ones have since been cleaned up, so today's totals differ.
+
+| Node type | Count |
+|---|---|
+| Code | 769 |
+| HTTP requests | 631 |
+| ...of which call an LLM provider | 131 |
+| IF and Switch | 452 |
+
+There are almost six Code nodes for every LLM call, and 21 of the 80 workflows make no direct LLM call at all. The split follows one rule: if code can answer, code answers.
+
+| The model | Code |
+|---|---|
+| Drafts text in a given voice | Checks length, banned claims and numbers that aren't in the source |
+| Judges tone, risk and whether facts match the source | Decides what a judge's answer means, including no answer |
+| Classifies an email or a news item | Applies the confidence threshold and does the routing |
+| Suggests a style lesson from an edit | Requires the lesson to be seen at least twice, and caps how many are kept |
+| | Retries, budgets, deduplication, scheduling, sync |
+
+## Five decisions
+
+### 1. For each action, ask which is worse: twice or never
+
+"Retry on failure" is the wrong default when a timeout doesn't tell you whether the action happened.
+
+| Action | Worse outcome | So |
+|---|---|---|
+| Send an error alert | Never | Retry, then use a second channel |
+| Publish a document post | Twice | No retry. The row stays stuck until a person looks |
+| Generate a video | Twice, because it's billed twice | No retry |
+| Create a CRM record | Twice | Retry only when the server says it did nothing ([ADR](https://github.com/migueluisoliveira/notion-twenty-sync/blob/main/docs/adr/005-never-repeat-a-create-that-may-have-worked.md)) |
+
+### 2. "Not checked" is never a pass
+
+A missing status once defaulted to `PASS`, so a judge that said nothing approved everything. Now a check that couldn't run is a result of its own, and it sends the text to a person. The same idea applies to money: a guard that can't read the spend [says it's blind](https://github.com/migueluisoliveira/llm-spend-guard/blob/main/docs/adr/002-a-blind-guard-says-so-and-never-acts.md) instead of reporting zero.
+
+### 3. A cut-off reply is a failure
+
+A model that hits its token limit returns HTTP 200 and text that looks fine up to where it stops. In the first run of the rebuilt evals, all six drafts from the production model were cut off, and they were being judged as finished posts. Now [only a finished reply is read](https://github.com/migueluisoliveira/llm-output-guardrails/blob/main/docs/adr/002-only-a-finished-reply-is-read.md).
+
+### 4. Live changes work like database migrations
+
+There's no staging copy running, so changes land on the live system. Every scripted change shows a diff, takes a backup, refuses to run if the workflow changed in the meantime, and then reads the workflow back. [The read-back decides](https://github.com/migueluisoliveira/n8n-safe-patch/blob/main/docs/adr/003-the-read-back-decides-not-the-status-code.md) whether it worked, not the status code.
+
+### 5. The judge gets tested too
+
+An LLM judge that flags everything catches every mistake and is useless. The evals plant known mistakes and also include clean posts that must pass. On the first run the judge flagged both clean posts, and it was right: my own test posts had errors in them.
+
+## Numbers
+
+From the rebuilt [writer-evals](https://github.com/migueluisoliveira/writer-evals), run twice on 21 December 2026 on an invented persona:
+
+| Writer | Score, run 1 and 2 | Cost per run |
+|---|---|---|
+| `google/gemini-3.8-flash` (in production) | 89, 91 | $0.075, $0.080 |
+| `openai/gpt-5.6-luna` | 97, 96 | $0.027, $0.027 |
+
+The judge caught 7 of 7 planted mistakes in both runs. With six stories per run, one bad draft moves the score by about 7 points, so this is a reason to try the cheaper model and not proof that it's better.
+
+I haven't measured time saved or business results, so there are no claims about them here.
+
+## What's still weak
+
+- **Helper code is copied between nodes.** n8n Code nodes have no shared library here, and the copies drifted: one text-cleaning helper reached six versions. The design workflow now syncs its helpers from one master file. The others don't yet.
+- **Notion is a poor state store.** Two writes at once can lose one of them, and a setting that ends up with two rows has no defined winner. It's still there because fixing a row by hand is so easy.
+- **The version check isn't a lock.** n8n's API can't refuse a stale write, so there's a gap of milliseconds between checking and saving.
+- **Some fixes exist only in the rebuilt tools.** Rebuilding them turned up bugs in the originals. Two are fixed in production: a [prompt fence](https://github.com/migueluisoliveira/llm-output-guardrails/blob/main/docs/adr/005-defuse-fence-tags-dont-delete-them.md) that outside text could break out of, and an alert that was [marked as sent before it was delivered](https://github.com/migueluisoliveira/alert-coalescer/blob/main/docs/adr/001-state-is-saved-only-after-delivery.md). The three-way merge in the CRM sync isn't ported back yet.
+
+## How this was built
+
+I designed the system and I run it every day. Claude Code was my pair programmer, for the workflows, the six tools and this write-up. The tools are clean-room rewrites with invented data. The rules and failure cases in them come from production.
+
+## License
+
+MIT
