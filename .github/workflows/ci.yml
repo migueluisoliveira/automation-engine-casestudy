@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every link in the README resolves
+        run: |
+          grep -oE 'https://[^) ]+' README.md | sort -u > links.txt
+          test -s links.txt
+          xargs -P4 -n1 curl -sSfL --retry 3 -o /dev/null < links.txt
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      # The CLI directly: gitleaks-action@v2 errors out on clean repos ("stderr is not empty").
+      - run: go install github.com/zricethezav/gitleaks/v8@latest
+      - run: ~/go/bin/gitleaks git --redact -v .
