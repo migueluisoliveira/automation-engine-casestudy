@@ -105,7 +105,7 @@ I haven't measured time saved or business results, so there are no claims about 
 
 ## What's still weak
 
-- **Helper code is copied between nodes.** n8n Code nodes have no shared library here, and the copies drifted: one text-cleaning helper reached six versions. The design workflow now syncs its helpers from one master file. The others don't yet.
+- **The same code lives in many places.** n8n gives me no shared library here, so small helpers were pasted into each workflow, and one ended up in six versions. A bug fixed in one copy can survive in the others. The design workflow now updates its copies from one master file. The others don't yet.
 - **Notion is a poor state store.** Two writes at once can lose one of them, and a setting that ends up with two rows has no defined winner. It's still there because fixing a row by hand is so easy.
 - **The version check isn't a lock.** n8n's API can't refuse a stale write, so there's a gap of milliseconds between checking and saving.
 - **Some fixes exist only in the rebuilt tools.** Rebuilding them turned up bugs in the originals. Two are fixed in production: a [prompt fence](https://github.com/migueluisoliveira/llm-output-guardrails/blob/main/docs/adr/005-defuse-fence-tags-dont-delete-them.md) that outside text could break out of, and an alert that was [marked as sent before it was delivered](https://github.com/migueluisoliveira/alert-coalescer/blob/main/docs/adr/001-state-is-saved-only-after-delivery.md). The three-way merge in the CRM sync isn't ported back yet.
