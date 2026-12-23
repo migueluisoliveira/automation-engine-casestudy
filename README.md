@@ -31,6 +31,8 @@ A sixteenth is the part that searches my career stories: [story-bank-search](htt
 
 A seventeenth turns such a review into a report for the owner: [audit-report-renderer](https://github.com/migueluisoliveira/audit-report-renderer) (80 tests) writes slides and a PDF that say the same, and prints "not checked" where nobody looked.
 
+An eighteenth comes from the same legal research app as citation-checker: [resumable-indexer](https://github.com/migueluisoliveira/resumable-indexer) (43 tests) puts pages into a search index, can be killed at any point and started again, and reads the index back to name what's missing. The original said "Done!" for 28,597 court rulings and had stored the website's font code for every one of them.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
