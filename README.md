@@ -29,6 +29,8 @@ A fifteenth is the part that reviews the websites of small businesses: [site-aud
 
 A sixteenth is the part that searches my career stories: [story-bank-search](https://github.com/migueluisoliveira/story-bank-search) (68 tests) shows the sentence that makes a story fit, and measures on 60 questions with known answers what each search step adds.
 
+A seventeenth turns such a review into a report for the owner: [audit-report-renderer](https://github.com/migueluisoliveira/audit-report-renderer) (80 tests) writes slides and a PDF that say the same, and prints "not checked" where nobody looked.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
