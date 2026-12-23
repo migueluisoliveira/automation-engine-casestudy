@@ -33,6 +33,8 @@ A seventeenth turns such a review into a report for the owner: [audit-report-ren
 
 An eighteenth comes from the same legal research app as citation-checker: [resumable-indexer](https://github.com/migueluisoliveira/resumable-indexer) (43 tests) puts pages into a search index, can be killed at any point and started again, and reads the index back to name what's missing. The original said "Done!" for 28,597 court rulings and had stored the website's font code for every one of them.
 
+A nineteenth comes from a compliance scan I built to learn: [eu-rules-scope](https://github.com/migueluisoliveira/eu-rules-scope) (63 tests) says whether two EU laws, NIS2 and the European Accessibility Act, apply to a company in Portugal, or why it can't say, and names the article for every reason. The original called a barber an "important entity, fine up to 7 million euros" and never asked how many people work there.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
