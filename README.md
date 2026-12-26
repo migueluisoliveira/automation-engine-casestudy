@@ -35,6 +35,8 @@ An eighteenth comes from the same legal research app as citation-checker: [resum
 
 A nineteenth comes from a compliance scan I built to learn: [eu-rules-scope](https://github.com/migueluisoliveira/eu-rules-scope) (63 tests) says whether two EU laws, NIS2 and the European Accessibility Act, apply to a company in Portugal, or why it can't say, and names the article for every reason. The original called a barber an "important entity, fine up to 7 million euros" and never asked how many people work there.
 
+A twentieth comes from how I test changes before they go live: [n8n-offline-tests](https://github.com/migueluisoliveira/n8n-offline-tests) (117 tests) runs a workflow's code on made-up cases without n8n, the old and the new version side by side, then takes the rules out one at a time and names the ones no case notices. One of the scripts it replaces still said 16 of 16 ok for code that a real n8n would have stopped.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
