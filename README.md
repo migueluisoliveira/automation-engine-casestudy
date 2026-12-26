@@ -37,6 +37,10 @@ A nineteenth comes from a compliance scan I built to learn: [eu-rules-scope](htt
 
 A twentieth comes from how I test changes before they go live: [n8n-offline-tests](https://github.com/migueluisoliveira/n8n-offline-tests) (117 tests) runs a workflow's code on made-up cases without n8n, the old and the new version side by side, then takes the rules out one at a time and names the ones no case notices. One of the scripts it replaces still said 16 of 16 ok for code that a real n8n would have stopped.
 
+A twenty-first comes from the workflow that changes my website: [site-change-gate](https://github.com/migueluisoliveira/site-change-gate) (48 tests) lets a model propose changes from a short fixed list, never HTML, and compares every language before and after. In the original, "Use it" never looked at the checks, and the checks only read the English page. The original still has these gaps.
+
+A twenty-second comes from a legal research app I built to learn: [deadline-calculator](https://github.com/migueluisoliveira/deadline-calculator) works out the last day of a Portuguese legal deadline in plain date code and names the article for every step. The original let a language model work out the dates, without holidays or court holidays. If a missing fact could make the deadline earlier, it asks instead of giving a date.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
