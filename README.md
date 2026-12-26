@@ -41,6 +41,8 @@ A twenty-first comes from the workflow that changes my website: [site-change-gat
 
 A twenty-second comes from a legal research app I built to learn: [deadline-calculator](https://github.com/migueluisoliveira/deadline-calculator) works out the last day of a Portuguese legal deadline in plain date code and names the article for every step. The original let a language model work out the dates, without holidays or court holidays. If a missing fact could make the deadline earlier, it asks instead of giving a date.
 
+A twenty-third comes from my newsletter signup: [double-opt-in](https://github.com/migueluisoliveira/double-opt-in) (40 tests) handles signup, confirm and leave, and opening a link never changes anything, only pressing the button does. In the original, a mail filter that opens links could confirm for a person, the link never expired, and whoever left couldn't come back. The original still has these gaps.
+
 If you only open one, open **writer-evals** for the AI side or **n8n-safe-patch** for the operations side.
 
 ## The system
